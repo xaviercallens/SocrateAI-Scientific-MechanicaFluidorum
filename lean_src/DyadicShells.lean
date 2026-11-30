@@ -90,6 +90,40 @@ theorem energyRate_nonpos (k a : ℕ → ℝ) (nu : ℝ) (N : ℕ)
   rw [hsplit, dyadic_flux_zero_of_boundary k a N hbc]
   linarith
 
+/-! ### D4 — JEPA-LeanLM Option B Corollaries (Open-Boundary Flux & Local Telescoping) -/
+
+/-- **D4a (Two-shell local telescoping identity, synthesized via JEPA-LeanLM Option B).**
+    The net flux across two adjacent shells telescopes algebraically. -/
+theorem dyadic_shell_flux_telescope_two (f0 f1 f2 : ℝ) :
+    (f0 - f1) + (f1 - f2) = f0 - f2 := by
+  ring
+
+/-- **D4b (Forward cascade sign invariant).** When the wavenumber `k n` and next-shell
+    amplitude `a (n+1)` are nonnegative, the outgoing shell flux `outFlux k a n` is nonnegative. -/
+theorem outFlux_nonneg_of_nonneg (k a : ℕ → ℝ) (n : ℕ)
+    (hk : 0 ≤ k n) (ha : 0 ≤ a (n + 1)) :
+    0 ≤ outFlux k a n := by
+  unfold outFlux
+  exact mul_nonneg (mul_nonneg hk (sq_nonneg (a n))) ha
+
+/-- **D4c (Open-boundary energy dissipation bound without truncation `a (N+1) = 0`).**
+    For any nonnegative viscosity `0 ≤ nu`, the truncated energy rate up to shell `N`
+    is bounded above by `- outFlux k a N`. Whenever `outFlux k a N ≥ 0` (forward cascade),
+    this yields `energyRate k a nu N ≤ 0` even without Galerkin truncation `a (N+1) = 0`. -/
+theorem energyRate_le_neg_outFlux (k a : ℕ → ℝ) (nu : ℝ) (N : ℕ)
+    (hnu : 0 ≤ nu) :
+    energyRate k a nu N ≤ - outFlux k a N := by
+  have hsplit : energyRate k a nu N
+      = (Finset.range (N + 1)).sum (fun n => inFlux k a n - inFlux k a (n + 1))
+        - (Finset.range (N + 1)).sum (fun n => nu * (k n) ^ 2 * (a n) ^ 2) := by
+    rw [energyRate, Finset.sum_sub_distrib]
+  have hvisc : 0 ≤ (Finset.range (N + 1)).sum (fun n => nu * (k n) ^ 2 * (a n) ^ 2) := by
+    refine Finset.sum_nonneg ?_
+    intro i _
+    exact mul_nonneg (mul_nonneg hnu (sq_nonneg _)) (sq_nonneg _)
+  rw [hsplit, dyadic_flux_telescopes k a N]
+  linarith
+
 /-! ### Non-vacuity witnesses (SPEC §7.5) -/
 
 /-- Witness 1: the flux definitions compute as intended — the boundary case
@@ -115,5 +149,8 @@ example :
 #print axioms dyadic_flux_telescopes
 #print axioms dyadic_flux_zero_of_boundary
 #print axioms energyRate_nonpos
+#print axioms dyadic_shell_flux_telescope_two
+#print axioms outFlux_nonneg_of_nonneg
+#print axioms energyRate_le_neg_outFlux
 
 end MechanicaFluidorum.DyadicShells
