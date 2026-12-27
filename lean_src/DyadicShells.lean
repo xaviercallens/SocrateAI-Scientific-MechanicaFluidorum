@@ -90,13 +90,7 @@ theorem energyRate_nonpos (k a : ℕ → ℝ) (nu : ℝ) (N : ℕ)
   rw [hsplit, dyadic_flux_zero_of_boundary k a N hbc]
   linarith
 
-/-! ### D4 — JEPA-LeanLM Option B Corollaries (Open-Boundary Flux & Local Telescoping) -/
-
-/-- **D4a (Two-shell local telescoping identity, synthesized via JEPA-LeanLM Option B).**
-    The net flux across two adjacent shells telescopes algebraically. -/
-theorem dyadic_shell_flux_telescope_two (f0 f1 f2 : ℝ) :
-    (f0 - f1) + (f1 - f2) = f0 - f2 := by
-  ring
+/-! ### D4 — JEPA-LeanLM Option B Corollaries (Open-Boundary Flux) -/
 
 /-- **D4b (Forward cascade sign invariant).** When the wavenumber `k n` and next-shell
     amplitude `a (n+1)` are nonnegative, the outgoing shell flux `outFlux k a n` is nonnegative. -/
@@ -149,7 +143,6 @@ example :
 #print axioms dyadic_flux_telescopes
 #print axioms dyadic_flux_zero_of_boundary
 #print axioms energyRate_nonpos
-#print axioms dyadic_shell_flux_telescope_two
 #print axioms outFlux_nonneg_of_nonneg
 #print axioms energyRate_le_neg_outFlux
 
